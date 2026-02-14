@@ -49,59 +49,6 @@ type Product = {
   image: string;
 };
 
-type ThemePreset = {
-  name: string;
-  primary: string;
-  secondary: string;
-  accent: string;
-  icon: React.JSX.Element;
-};
-
-// Theme Presets
-const THEME_PRESETS: ThemePreset[] = [
-  {
-    name: 'Electric Midnight',
-    primary: '#ff6b35',
-    secondary: '#a3e635',
-    accent: '#00d4ff',
-    icon: <Zap className="w-5 h-5" />,
-  },
-  {
-    name: 'Neon Pulse',
-    primary: '#ff006e',
-    secondary: '#00f5ff',
-    accent: '#ff006e',
-    icon: <Sparkles className="w-5 h-5" />,
-  },
-  {
-    name: 'Deep Ocean',
-    primary: '#0ea5e9',
-    secondary: '#06b6d4',
-    accent: '#00d4ff',
-    icon: <Code className="w-5 h-5" />,
-  },
-  {
-    name: 'Purple Dream',
-    primary: '#a855f7',
-    secondary: '#ec4899',
-    accent: '#f59e0b',
-    icon: <Moon className="w-5 h-5" />,
-  },
-  {
-    name: 'Emerald Rush',
-    primary: '#10b981',
-    secondary: '#34d399',
-    accent: '#6ee7b7',
-    icon: <TrendingUp className="w-5 h-5" />,
-  },
-  {
-    name: 'Sunset Glow',
-    primary: '#f97316',
-    secondary: '#facc15',
-    accent: '#fb923c',
-    icon: <Sun className="w-5 h-5" />,
-  },
-];
 
 // --- Global Arrays ---
 const SERVICES = [
@@ -147,71 +94,7 @@ const PRODUCTS: Product[] = [
   { id: 101, name: 'Landing Page Starter', price: 499, category: 'Service Package', image: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?auto=format&fit=crop&q=80&w=400' },
 ];
 
-// --- Theme Utilities ---
-const ThemeUtils = {
-  applyTheme: (primary: string, secondary: string, accent: string = '#00d4ff') => {
-    let el = document.getElementById('dynamic-theme');
-    if (!el) {
-      el = document.createElement('style');
-      el.id = 'dynamic-theme';
-      document.head.appendChild(el);
-    }
-    el.innerHTML = `
-      :root {
-        --color-primary: ${primary};
-        --color-secondary: ${secondary};
-        --color-accent: ${accent};
-      }
-      .bg-electric-blue { background-color: ${primary} !important; }
-      .text-electric-blue { color: ${primary} !important; }
-      .border-electric-blue { border-color: ${primary} !important; }
-      .hover\\:bg-lime-600:hover { background-color: ${secondary} !important; }
-      .fill-electric-blue { fill: ${primary} !important; }
-    `;
-  },
-  setLightMode: () => {
-    document.documentElement.classList.add('light-mode');
-    document.documentElement.classList.remove('dark-mode');
-    document.body.classList.add('light-mode');
-    document.body.classList.remove('dark-mode');
-    localStorage.setItem('siteMode', 'light');
-  },
-  setDarkMode: () => {
-    document.documentElement.classList.remove('light-mode');
-    document.documentElement.classList.add('dark-mode');
-    document.body.classList.remove('light-mode');
-    document.body.classList.add('dark-mode');
-    localStorage.setItem('siteMode', 'dark');
-  },
-  toggleMode: (): string => {
-    const mode = localStorage.getItem('siteMode') || 'dark';
-    let newMode;
-    if (mode === 'dark') {
-      ThemeUtils.setLightMode();
-      newMode = 'light';
-    } else {
-      ThemeUtils.setDarkMode();
-      newMode = 'dark';
-    }
-    // Force sync across tabs and components
-    window.dispatchEvent(new Event('storage'));
-    return newMode;
-  },
-  loadSavedTheme: () => {
-    const primary = localStorage.getItem('primaryColor') || '#ff6b35';
-    const secondary = localStorage.getItem('secondaryColor') || '#a3e635';
-    const accent = localStorage.getItem('accentColor') || '#00d4ff';
-    ThemeUtils.applyTheme(primary, secondary, accent);
-  },
-  loadSavedMode: () => {
-    const mode = localStorage.getItem('siteMode') || 'dark';
-    if (mode === 'light') ThemeUtils.setLightMode();
-    else ThemeUtils.setDarkMode();
-  },
-};
 
-// --- Apply mode on load for both website and admin panel ---
-ThemeUtils.loadSavedMode();
 // --- Admin Components ---
 const AdminLogin = ({ onLogin }: { onLogin: () => void }) => {
   const [password, setPassword] = useState('');
@@ -228,7 +111,7 @@ const AdminLogin = ({ onLogin }: { onLogin: () => void }) => {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-charcoal-900">
+    <div className="flex items-center justify-center min-h-screen bg-charcoal-900 text-white">
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -264,16 +147,6 @@ const AdminDashboard = ({ onLogout }: { onLogout: () => void }) => {
   }, []);
 
   // TopNav always visible
-  const [mode, setMode] = useState(localStorage.getItem('siteMode') || 'dark');
-  useEffect(() => {
-    const updateMode = () => setMode(localStorage.getItem('siteMode') || 'dark');
-    window.addEventListener('storage', updateMode);
-    return () => window.removeEventListener('storage', updateMode);
-  }, []);
-  const handleToggleMode = () => {
-    const newMode = ThemeUtils.toggleMode();
-    setMode(newMode);
-  };
   const TopNav = () => (
     <div className="w-full flex items-center justify-between px-6 py-3 bg-gradient-to-r from-charcoal-900 via-charcoal-800 to-charcoal-900 border-b border-charcoal-700/50 sticky top-0 z-50">
       <div className="flex items-center gap-3">
@@ -287,14 +160,6 @@ const AdminDashboard = ({ onLogout }: { onLogout: () => void }) => {
         <span className="ml-4 text-slate-400 text-sm font-semibold">{menuItems.find(m => m.id === activeTab)?.label}</span>
       </div>
       <div className="flex items-center gap-3">
-        <button
-          onClick={handleToggleMode}
-          className="flex items-center gap-2 px-3 py-2 rounded bg-charcoal-800 border border-charcoal-700 hover:bg-charcoal-700 transition-all text-slate-300 text-sm font-semibold"
-          title={mode === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-        >
-          {mode === 'dark' ? <Sun className="w-5 h-5 text-yellow-400" /> : <Moon className="w-5 h-5 text-blue-400" />}
-          {mode === 'dark' ? 'Light Mode' : 'Dark Mode'}
-        </button>
         <button
           onClick={onLogout}
           className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-600 to-orange-500 text-white rounded-lg font-bold shadow hover:shadow-lg transition-all"
@@ -341,10 +206,6 @@ const AdminDashboard = ({ onLogout }: { onLogout: () => void }) => {
   });
   const [editingProject, setEditingProject] = useState<any>(null);
   
-  // Theme
-  const [primaryColor, setPrimaryColor] = useState(localStorage.getItem('primaryColor') || '#ff6b35');
-  const [secondaryColor, setSecondaryColor] = useState(localStorage.getItem('secondaryColor') || '#a3e635');
-  const [accentColor, setAccentColor] = useState(localStorage.getItem('accentColor') || '#00d4ff');
 
   const handleSave = (key: string, value: string, label: string) => {
     localStorage.setItem(key, value);
@@ -395,26 +256,6 @@ const AdminDashboard = ({ onLogout }: { onLogout: () => void }) => {
     setProjects([...projects, newProject]);
   };
 
-  const handleSaveTheme = () => {
-    localStorage.setItem('primaryColor', primaryColor);
-    localStorage.setItem('secondaryColor', secondaryColor);
-    localStorage.setItem('accentColor', accentColor);
-    ThemeUtils.applyTheme(primaryColor, secondaryColor, accentColor);
-    setSaveMessage('✅ Theme saved!');
-    setTimeout(() => setSaveMessage(''), 2000);
-  };
-
-  const applyPreset = (preset: ThemePreset) => {
-    setPrimaryColor(preset.primary);
-    setSecondaryColor(preset.secondary);
-    setAccentColor(preset.accent);
-    localStorage.setItem('primaryColor', preset.primary);
-    localStorage.setItem('secondaryColor', preset.secondary);
-    localStorage.setItem('accentColor', preset.accent);
-    ThemeUtils.applyTheme(preset.primary, preset.secondary, preset.accent);
-    setSaveMessage(`✅ ${preset.name} theme applied!`);
-    setTimeout(() => setSaveMessage(''), 2000);
-  };
 
   const menuItems = [
     { id: 'overview', label: 'Overview', icon: HomeIcon, badge: '6' },
@@ -423,7 +264,6 @@ const AdminDashboard = ({ onLogout }: { onLogout: () => void }) => {
     { id: 'projects', label: 'Projects', icon: Palette, badge: projects.length },
     { id: 'messages', label: 'Messages', icon: MessageCircle },
     { id: 'contact', label: 'Contact', icon: Phone },
-    { id: 'theme', label: 'Theme & Colors', icon: Sparkles },
   ];
   // Messages state for admin (always up-to-date)
   const [messages, setMessages] = useState<any[]>([]);
@@ -443,7 +283,7 @@ const AdminDashboard = ({ onLogout }: { onLogout: () => void }) => {
       window.removeEventListener('message-sent', updateMessages);
     };
   }, []);
-  // ...existing code...
+
 
   // --- Message Section Render Helper ---
   const handleDeleteMessage = (id: number) => {
@@ -456,9 +296,9 @@ const AdminDashboard = ({ onLogout }: { onLogout: () => void }) => {
 
   const renderMessagesSection = () => (
     <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-      <h2 className="text-4xl font-bold text-white mb-10 flex items-center gap-2"><MessageCircle className="w-8 h-8 text-electric-blue" />Messages</h2>
+      <h2 className="text-4xl font-bold mb-10 flex items-center gap-2" style={{ color: 'var(--color-accent)' }}><MessageCircle className="w-8 h-8" style={{ color: 'var(--color-accent)' }} />Messages</h2>
       {messages.length === 0 ? (
-        <div className="p-6 bg-charcoal-800 border border-charcoal-700 rounded-xl text-slate-400 text-center">No messages yet.</div>
+        <div className="p-6 border border-charcoal-700 rounded-xl text-center" style={{ backgroundColor: 'var(--color-secondary)', color: 'var(--color-primary)' }}>No messages yet.</div>
       ) : (
         <div className="space-y-6">
           {messages.slice().reverse().map((msg: any, idx: number) => (
@@ -466,11 +306,11 @@ const AdminDashboard = ({ onLogout }: { onLogout: () => void }) => {
               key={msg.id || idx}
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
-              className="bg-charcoal-800 border border-electric-blue/20 rounded-xl p-6 hover:border-electric-blue/40 transition-all relative"
+              className="border rounded-xl p-6 transition-all relative" style={{ backgroundColor: 'var(--color-secondary)', color: 'var(--color-primary)', borderColor: 'var(--color-accent)' }}
             >
               <div className="flex items-center gap-3 mb-2">
-                <span className="text-lg font-bold text-white">{msg.name}</span>
-                <span className="text-xs text-slate-400 ml-auto">{msg.timestamp}</span>
+                <span className="text-lg font-bold" style={{ color: 'var(--color-accent)' }}>{msg.name}</span>
+                <span className="text-xs ml-auto" style={{ color: 'var(--color-secondary)' }}>{msg.timestamp}</span>
                 <button
                   onClick={() => handleDeleteMessage(msg.id)}
                   className="ml-4 px-2 py-1 text-xs bg-red-600/20 hover:bg-red-600/40 text-red-400 rounded transition-all font-bold border border-red-600/30 hover:border-red-600/50"
@@ -479,7 +319,7 @@ const AdminDashboard = ({ onLogout }: { onLogout: () => void }) => {
                   <Trash2 className="w-4 h-4 inline" /> Delete
                 </button>
               </div>
-              <div className="text-slate-300 mb-2"><span className="font-semibold">Email:</span> {msg.email}</div>
+              <div className="mb-2" style={{ color: 'var(--color-secondary)' }}><span className="font-semibold">Email:</span> {msg.email}</div>
               <div className="text-slate-200 whitespace-pre-line">{msg.message}</div>
             </motion.div>
           ))}
@@ -593,10 +433,10 @@ const AdminDashboard = ({ onLogout }: { onLogout: () => void }) => {
           {activeTab === 'messages' && renderMessagesSection()}
           {activeTab === 'overview' && (
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-              <h2 className="text-4xl font-bold text-white mb-10">Dashboard Overview</h2>
+              <h2 className="text-4xl font-bold mb-10" style={{ color: 'var(--color-accent)' }}>Dashboard Overview</h2>
               {/* Stats Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
-                {/* ...existing code... */}
+
               </div>
               {/* Info Cards */}
               <div className="grid md:grid-cols-2 gap-6">
@@ -606,12 +446,12 @@ const AdminDashboard = ({ onLogout }: { onLogout: () => void }) => {
                   transition={{ delay: 0.5 }}
                   className="bg-gradient-to-br from-charcoal-800 to-charcoal-700/50 border border-charcoal-700 rounded-xl p-8 hover:border-electric-blue/30 transition-all group"
                 >
-                  <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2 group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-electric-blue group-hover:to-orange-500 group-hover:bg-clip-text transition-all">
+                  <h3 className="text-lg font-bold mb-6 flex items-center gap-2 transition-all" style={{ color: 'var(--color-accent)' }}>
                     <CheckCircle className="w-5 h-5 text-green-400" />
                     Quick Features
                   </h3>
-                  <ul className="space-y-3 text-slate-300">
-                    {/* ...existing code... */}
+                  <ul className="space-y-3" style={{ color: 'var(--color-secondary)' }}>
+
                   </ul>
                 </motion.div>
                 {/* Editable System Information */}
@@ -621,11 +461,11 @@ const AdminDashboard = ({ onLogout }: { onLogout: () => void }) => {
                   transition={{ delay: 0.5 }}
                   className="bg-gradient-to-br from-charcoal-800 to-charcoal-700/50 border border-charcoal-700 rounded-xl p-8 hover:border-electric-blue/30 transition-all"
                 >
-                  <h3 className="text-lg font-bold text-white mb-6 flex items-center gap-2">
+                  <h3 className="text-lg font-bold mb-6 flex items-center gap-2" style={{ color: 'var(--color-accent)' }}>
                     <Settings className="w-5 h-5 text-purple-400" />
                     System Information
                   </h3>
-                  <div className="space-y-4 text-slate-300">
+                  <div className="space-y-4" style={{ color: 'var(--color-secondary)' }}>
                     <div className="flex items-center gap-3 mb-2">
                       <span className="text-sm w-24">Website:</span>
                       <input
@@ -1087,210 +927,6 @@ const AdminDashboard = ({ onLogout }: { onLogout: () => void }) => {
             </motion.div>
           )}
 
-          {activeTab === 'theme' && (
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-              <h2 className="text-4xl font-bold text-white mb-10">Theme & Colors</h2>
-              {saveMessage && (
-                <motion.div
-                  initial={{ opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  className="p-4 bg-green-500/20 border border-green-500/50 text-green-400 rounded-xl mb-8 flex items-center gap-2"
-                >
-                  <CheckCircle className="w-5 h-5" />
-                  {saveMessage}
-                </motion.div>
-              )}
-
-              {/* Mode Switcher */}
-              <div className="mb-8 flex gap-4 items-center">
-                <button
-                  onClick={() => { ThemeUtils.setLightMode(); window.dispatchEvent(new Event('storage')); }}
-                  className="flex items-center gap-2 px-4 py-2 rounded bg-white text-charcoal-900 font-bold border border-charcoal-300 shadow hover:bg-slate-100 transition-all"
-                  style={{ opacity: (localStorage.getItem('siteMode') || 'dark') === 'light' ? 1 : 0.7 }}
-                >
-                  <Sun className="w-5 h-5 text-yellow-400" /> Light Mode
-                </button>
-                <button
-                  onClick={() => { ThemeUtils.setDarkMode(); window.dispatchEvent(new Event('storage')); }}
-                  className="flex items-center gap-2 px-4 py-2 rounded bg-charcoal-900 text-white font-bold border border-charcoal-700 shadow hover:bg-charcoal-800 transition-all"
-                  style={{ opacity: (localStorage.getItem('siteMode') || 'dark') === 'dark' ? 1 : 0.7 }}
-                >
-                  <Moon className="w-5 h-5 text-blue-400" /> Dark Mode
-                </button>
-                <span className="text-slate-400 text-sm">Current: <b>{(localStorage.getItem('siteMode') || 'dark').toUpperCase()}</b></span>
-              </div>
-
-              {/* Theme Presets */}
-              <div className="mb-12">
-                <h3 className="text-2xl font-bold text-white mb-6 flex items-center gap-2">
-                  <Sparkles className="w-6 h-6 text-electric-blue" />
-                  Quick Presets
-                </h3>
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                  {THEME_PRESETS.map((preset, idx) => (
-                    <motion.button
-                      key={idx}
-                      initial={{ opacity: 0, scale: 0.9 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: idx * 0.05 }}
-                      onClick={() => applyPreset(preset)}
-                      className="group relative overflow-hidden rounded-xl p-6 border-2 border-charcoal-700 hover:border-white/30 transition-all bg-charcoal-800 hover:bg-charcoal-700"
-                    >
-                      <div className="absolute inset-0 bg-gradient-to-br opacity-0 group-hover:opacity-10 transition-all" style={{backgroundImage: `linear-to-br(from-[${preset.primary}], to-[${preset.secondary}])`}} />
-                      <div className="relative z-10">
-                        <div className="flex gap-2 mb-3">
-                          <div className="w-6 h-6 rounded-full border-2 border-white" style={{ backgroundColor: preset.primary }} />
-                          <div className="w-6 h-6 rounded-full border-2 border-white" style={{ backgroundColor: preset.secondary }} />
-                          <div className="w-6 h-6 rounded-full border-2 border-white" style={{ backgroundColor: preset.accent }} />
-                        </div>
-                        <p className="text-sm font-bold text-white text-left">{preset.name}</p>
-                      </div>
-                    </motion.button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Custom Color Picker */}
-              <div className="bg-charcoal-800 border border-charcoal-700 rounded-xl p-8 hover:border-electric-blue/30 transition-all">
-                <h3 className="text-2xl font-bold text-white mb-8 flex items-center gap-2">
-                  <Settings className="w-6 h-6 text-electric-blue" />
-                  Custom Colors
-                </h3>
-                <div className="grid md:grid-cols-3 gap-8 mb-8">
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 }}
-                  >
-                    <label className="block text-sm text-slate-300 mb-4 font-bold">Primary Color</label>
-                    <div className="flex gap-3 mb-4">
-                      <motion.input
-                        type="color"
-                        value={primaryColor}
-                        onChange={(e) => setPrimaryColor(e.target.value)}
-                        className="w-20 h-14 rounded-lg cursor-pointer border border-charcoal-700 hover:border-electric-blue transition-all"
-                        whileHover={{ scale: 1.05 }}
-                      />
-                      <input
-                        type="text"
-                        value={primaryColor}
-                        onChange={(e) => setPrimaryColor(e.target.value)}
-                        className="flex-1 bg-charcoal-900 border border-charcoal-700 rounded-lg p-3 text-white font-mono focus:border-electric-blue outline-none transition"
-                        placeholder="#ff6b35"
-                      />
-                    </div>
-                  </motion.div>
-
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.2 }}
-                  >
-                    <label className="block text-sm text-slate-300 mb-4 font-bold">Secondary Color</label>
-                    <div className="flex gap-3 mb-4">
-                      <motion.input
-                        type="color"
-                        value={secondaryColor}
-                        onChange={(e) => setSecondaryColor(e.target.value)}
-                        className="w-20 h-14 rounded-lg cursor-pointer border border-charcoal-700 hover:border-electric-blue transition-all"
-                        whileHover={{ scale: 1.05 }}
-                      />
-                      <input
-                        type="text"
-                        value={secondaryColor}
-                        onChange={(e) => setSecondaryColor(e.target.value)}
-                        className="flex-1 bg-charcoal-900 border border-charcoal-700 rounded-lg p-3 text-white font-mono focus:border-electric-blue outline-none transition"
-                        placeholder="#a3e635"
-                      />
-                    </div>
-                  </motion.div>
-
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.3 }}
-                  >
-                    <label className="block text-sm text-slate-300 mb-4 font-bold">Accent Color</label>
-                    <div className="flex gap-3 mb-4">
-                      <motion.input
-                        type="color"
-                        value={accentColor}
-                        onChange={(e) => setAccentColor(e.target.value)}
-                        className="w-20 h-14 rounded-lg cursor-pointer border border-charcoal-700 hover:border-electric-blue transition-all"
-                        whileHover={{ scale: 1.05 }}
-                      />
-                      <input
-                        type="text"
-                        value={accentColor}
-                        onChange={(e) => setAccentColor(e.target.value)}
-                        className="flex-1 bg-charcoal-900 border border-charcoal-700 rounded-lg p-3 text-white font-mono focus:border-electric-blue outline-none transition"
-                        placeholder="#00d4ff"
-                      />
-                    </div>
-                  </motion.div>
-                </div>
-
-                <div className="p-6 bg-charcoal-900 rounded-lg border border-charcoal-700 mb-8">
-                  <p className="text-slate-300 mb-6 font-semibold">Live Preview:</p>
-                  <div className="flex gap-6">
-                    <motion.div
-                      initial={{ scale: 0.9 }}
-                      animate={{ scale: 1 }}
-                      className="flex flex-col items-center"
-                    >
-                      <motion.div
-                        key={primaryColor}
-                        layoutId="primary"
-                        className="w-24 h-24 rounded-xl shadow-lg border-4 border-charcoal-700 mb-3"
-                        style={{ backgroundColor: primaryColor }}
-                        whileHover={{ scale: 1.1 }}
-                      />
-                      <p className="text-xs text-slate-400 font-semibold">Primary</p>
-                    </motion.div>
-                    <motion.div
-                      initial={{ scale: 0.9 }}
-                      animate={{ scale: 1 }}
-                      className="flex flex-col items-center"
-                    >
-                      <motion.div
-                        key={secondaryColor}
-                        layoutId="secondary"
-                        className="w-24 h-24 rounded-xl shadow-lg border-4 border-charcoal-700 mb-3"
-                        style={{ backgroundColor: secondaryColor }}
-                        whileHover={{ scale: 1.1 }}
-                      />
-                      <p className="text-xs text-slate-400 font-semibold">Secondary</p>
-                    </motion.div>
-                    <motion.div
-                      initial={{ scale: 0.9 }}
-                      animate={{ scale: 1 }}
-                      className="flex flex-col items-center"
-                    >
-                      <motion.div
-                        key={accentColor}
-                        layoutId="accent"
-                        className="w-24 h-24 rounded-xl shadow-lg border-4 border-charcoal-700 mb-3"
-                        style={{ backgroundColor: accentColor }}
-                        whileHover={{ scale: 1.1 }}
-                      />
-                      <p className="text-xs text-slate-400 font-semibold">Accent</p>
-                    </motion.div>
-                  </div>
-                </div>
-
-                <motion.button
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={handleSaveTheme}
-                  className="w-full px-6 py-4 bg-gradient-to-r from-electric-blue to-orange-500 hover:shadow-lg hover:shadow-electric-blue/40 text-white font-bold rounded-lg transition-all flex items-center justify-center gap-2 text-lg"
-                >
-                  <Save className="w-5 h-5" />
-                  Save Custom Theme
-                </motion.button>
-              </div>
-            </motion.div>
-          )}
         </div>
       </div>
     </div>
@@ -1301,16 +937,7 @@ const AdminDashboard = ({ onLogout }: { onLogout: () => void }) => {
 const Navbar = ({ onNavigate }: { onNavigate: (id: string) => void }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [siteTitle] = useState(localStorage.getItem('siteTitle') || 'Handstech');
-  const [mode, setMode] = useState(localStorage.getItem('siteMode') || 'dark');
-  useEffect(() => {
-    const updateMode = () => setMode(localStorage.getItem('siteMode') || 'dark');
-    window.addEventListener('storage', updateMode);
-    return () => window.removeEventListener('storage', updateMode);
-  }, []);
-  const handleToggleMode = () => {
-    const newMode = ThemeUtils.toggleMode();
-    setMode(newMode);
-  };
+
   return (
     <nav className="bg-charcoal-800/95 backdrop-blur border-b border-charcoal-700 sticky top-0 z-50 shadow-lg shadow-charcoal-900/30">
       <div className="container mx-auto px-6 py-5 flex justify-between items-center">
@@ -1322,14 +949,7 @@ const Navbar = ({ onNavigate }: { onNavigate: (id: string) => void }) => {
           <button onClick={() => onNavigate('portfolio')} className="text-slate-300 hover:text-white transition font-medium">Projects</button>
           <button onClick={() => onNavigate('support')} className="text-slate-300 hover:text-white transition font-medium">Support</button>
           <a href="/admin" className="px-4 py-2 bg-gradient-to-r from-electric-blue to-orange-500 text-white rounded-lg font-medium hover:shadow-lg hover:shadow-electric-blue/40 transition">Admin</a>
-          <button
-            onClick={handleToggleMode}
-            className="ml-4 flex items-center gap-1 px-3 py-2 rounded bg-charcoal-700 border border-charcoal-600 hover:bg-charcoal-600 transition-all text-slate-300 text-sm font-semibold"
-            title={mode === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-          >
-            {mode === 'dark' ? <Sun className="w-5 h-5 text-yellow-400" /> : <Moon className="w-5 h-5 text-blue-400" />}
-            {mode === 'dark' ? 'Light Mode' : 'Dark Mode'}
-          </button>
+
         </div>
         <button onClick={() => setIsOpen(!isOpen)} className="md:hidden p-2">
           {isOpen ? <X className="w-6 h-6 text-white" /> : <Menu className="w-6 h-6 text-white" />}
@@ -1483,80 +1103,79 @@ const Hero = ({ onNavigate }: { onNavigate: (id: string) => void }) => {
 };
 
 const About = () => {
-  const [aboutText1] = useState(localStorage.getItem('aboutText1') || 'We are a team of passionate developers and designers dedicated to creating innovative digital solutions that help businesses succeed in the digital age.');
-  const [aboutText2] = useState(localStorage.getItem('aboutText2') || 'With years of experience, we help businesses of all sizes transform their ideas into reality with cutting-edge technology and beautiful design.');
-
-  const stats = [
-    { value: '50+', label: 'Projects Completed', color: 'from-blue-500 to-cyan-500', icon: Briefcase },
-    { value: '100%', label: 'Client Satisfaction', color: 'from-orange-500 to-red-500', icon: TrendingUp },
-    { value: '10+', label: 'Expert Team Members', color: 'from-green-500 to-emerald-500', icon: Code },
-    { value: '5+', label: 'Years of Experience', color: 'from-purple-500 to-pink-500', icon: Sparkles },
+  // Timeline, Mission, Values, Team Grid
+  const timeline = [
+    { year: '2018', event: 'Handstech founded with a vision for digital innovation.' },
+    { year: '2020', event: 'Launched our first SaaS product and grew our team.' },
+    { year: '2022', event: 'Expanded globally, serving clients in 10+ countries.' },
+    { year: '2025', event: 'Awarded for excellence in web solutions.' },
+  ];
+  const mission = "Empowering businesses with creative, reliable, and scalable digital solutions.";
+  const values = [
+    { icon: <Sparkles className="w-6 h-6 text-yellow-400" />, label: 'Innovation' },
+    { icon: <TrendingUp className="w-6 h-6 text-green-400" />, label: 'Growth' },
+    { icon: <CheckCircle className="w-6 h-6 text-blue-400" />, label: 'Quality' },
+    { icon: <Code className="w-6 h-6 text-purple-400" />, label: 'Expertise' },
+  ];
+  const team = [
+    { name: 'Ava Smith', role: 'CEO', img: 'https://randomuser.me/api/portraits/women/44.jpg' },
+    { name: 'Liam Brown', role: 'Lead Developer', img: 'https://randomuser.me/api/portraits/men/32.jpg' },
+    { name: 'Sophia Lee', role: 'UI/UX Designer', img: 'https://randomuser.me/api/portraits/women/65.jpg' },
+    { name: 'Noah Kim', role: 'Project Manager', img: 'https://randomuser.me/api/portraits/men/76.jpg' },
   ];
 
   return (
-    <section id="about" className="py-24 bg-gradient-to-br from-charcoal-900 via-charcoal-800 to-charcoal-900">
-      <div className="container mx-auto px-6">
+    <section id="about" className="py-32 bg-gradient-to-br from-charcoal-900 via-charcoal-800 to-charcoal-900">
+      <div className="container mx-auto px-6 max-w-6xl">
         <motion.h2 
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          className="text-5xl md:text-6xl font-bold text-white mb-16 text-center pb-6 border-b border-charcoal-700"
+          className="text-5xl md:text-7xl font-extrabold text-white mb-20 text-center tracking-tight"
         >
-          About Us
+          About Handstech
         </motion.h2>
-        <div className="grid md:grid-cols-2 gap-16">
-          <motion.div 
-            initial={{ opacity: 0, x: -30 }} 
-            whileInView={{ opacity: 1, x: 0 }}
-            className="space-y-6"
-          >
-            <div className="space-y-4">
-              <p className="text-lg md:text-xl text-slate-300 leading-relaxed">
-                {aboutText1}
-              </p>
-              <p className="text-lg md:text-xl text-slate-300 leading-relaxed">
-                {aboutText2}
-              </p>
+        {/* Timeline */}
+        <div className="mb-20">
+          <h3 className="text-2xl font-bold text-electric-blue mb-8 text-center">Our Journey</h3>
+          <ol className="relative border-l-4 border-electric-blue/30 ml-6">
+            {timeline.map((item, idx) => (
+              <li key={idx} className="mb-12 ml-6">
+                <span className="absolute -left-7 flex items-center justify-center w-12 h-12 bg-electric-blue text-white rounded-full font-bold text-xl border-4 border-white/10 shadow-lg">{item.year}</span>
+                <div className="bg-charcoal-800 border border-charcoal-700 rounded-xl p-6 ml-8 shadow-lg">
+                  <p className="text-lg text-slate-200">{item.event}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+        {/* Mission & Values */}
+        <div className="grid md:grid-cols-2 gap-16 mb-20 items-center">
+          <div>
+            <h3 className="text-2xl font-bold text-orange-500 mb-6">Our Mission</h3>
+            <p className="text-xl text-slate-200 mb-8">{mission}</p>
+            <h4 className="text-lg font-bold text-electric-blue mb-4">Our Values</h4>
+            <ul className="flex flex-wrap gap-6">
+              {values.map((v, idx) => (
+                <li key={idx} className="flex items-center gap-3 bg-charcoal-800 border border-charcoal-700 rounded-xl px-5 py-3 shadow">
+                  {v.icon}
+                  <span className="text-slate-200 font-semibold">{v.label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          {/* Team Grid */}
+          <div>
+            <h3 className="text-2xl font-bold text-orange-500 mb-6">Meet the Team</h3>
+            <div className="grid grid-cols-2 gap-8">
+              {team.map((member, idx) => (
+                <div key={idx} className="flex flex-col items-center bg-charcoal-800 border border-charcoal-700 rounded-2xl p-6 shadow-lg">
+                  <img src={member.img} alt={member.name} className="w-20 h-20 rounded-full mb-4 border-4 border-electric-blue/30 object-cover" />
+                  <span className="text-lg font-bold text-white mb-1">{member.name}</span>
+                  <span className="text-sm text-slate-400">{member.role}</span>
+                </div>
+              ))}
             </div>
-            
-            {/* Highlight text */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              className="mt-8 p-6 bg-gradient-to-r from-electric-blue/10 to-orange-500/10 border border-electric-blue/30 rounded-xl"
-            >
-              <p className="text-sm text-electric-blue font-bold uppercase tracking-widest mb-2">Why Choose Us</p>
-              <p className="text-slate-200">We combine creativity, technical expertise, and business acumen to deliver solutions that truly matter.</p>
-            </motion.div>
-          </motion.div>
-
-          {/* Stats Grid */}
-          <motion.div 
-            initial={{ opacity: 0, x: 30 }} 
-            whileInView={{ opacity: 1, x: 0 }}
-            className="grid grid-cols-2 gap-6"
-          >
-            {stats.map((stat, idx) => {
-              const Icon = stat.icon;
-              return (
-                <motion.div
-                  key={idx}
-                  initial={{ opacity: 0, scale: 0.9 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: idx * 0.1 }}
-                  whileHover={{ y: -5 }}
-                  className={`bg-gradient-to-br ${stat.color}/20 p-8 rounded-xl border border-white/10 hover:border-white/30 transition-all group cursor-pointer`}
-                >
-                  <div className="flex items-center justify-between mb-4">
-                    <div className={`p-3 bg-gradient-to-br ${stat.color} rounded-lg text-white group-hover:scale-110 transition-transform`}>
-                      <Icon className="w-6 h-6" />
-                    </div>
-                  </div>
-                  <p className={`text-4xl font-bold bg-gradient-to-r ${stat.color} bg-clip-text text-transparent mb-2`}>{stat.value}</p>
-                  <p className="text-slate-400 text-sm group-hover:text-slate-300 transition-all">{stat.label}</p>
-                </motion.div>
-              );
-            })}
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>
@@ -1639,73 +1258,59 @@ const Portfolio = () => {
     return saved ? JSON.parse(saved) : PROJECTS;
   });
 
-  const borderColors = [
-    'border-blue-500/30 hover:border-blue-500/60 hover:shadow-blue-500/20',
-    'border-purple-500/30 hover:border-purple-500/60 hover:shadow-purple-500/20',
-    'border-orange-500/30 hover:border-orange-500/60 hover:shadow-orange-500/20',
-    'border-green-500/30 hover:border-green-500/60 hover:shadow-green-500/20',
-  ];
-
-  const badgeColors = [
-    'bg-gradient-to-r from-electric-blue to-blue-500',
-    'bg-gradient-to-r from-purple-500 to-pink-500',
-    'bg-gradient-to-r from-orange-500 to-yellow-400',
-    'bg-gradient-to-r from-green-500 to-emerald-500',
-  ];
+  const [activeTab, setActiveTab] = useState('All');
+  const categories = ['All', ...Array.from(new Set(displayProjects.map((p) => p.category)))];
 
   return (
-    <section id="portfolio" className="py-20 bg-gradient-to-b from-charcoal-800 via-charcoal-800 to-charcoal-900">
-      <div className="container mx-auto px-6">
+    <section id="portfolio" className="py-32 bg-gradient-to-b from-charcoal-800 via-charcoal-800 to-charcoal-900">
+      <div className="container mx-auto px-6 max-w-7xl">
         <motion.h2 
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
-          className="text-5xl md:text-6xl font-bold text-white mb-12 text-center pb-4 border-b border-charcoal-700"
+          className="text-5xl md:text-7xl font-extrabold text-white mb-20 text-center tracking-tight"
         >
-          Recent Projects
+          Our Work
         </motion.h2>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
-          {displayProjects.map((project, idx) => (
+        {/* Filter Tabs */}
+        <div className="flex flex-wrap justify-center gap-6 mb-16">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => setActiveTab(cat)}
+              className={`px-6 py-2 rounded-full font-bold text-lg border-2 transition-all ${activeTab === cat ? 'bg-electric-blue text-white border-electric-blue' : 'bg-charcoal-900 text-slate-300 border-charcoal-700 hover:bg-electric-blue/10 hover:text-electric-blue'}`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
+        {/* Masonry Grid */}
+        <div className="columns-1 md:columns-2 lg:columns-3 gap-8 space-y-8">
+          {displayProjects.filter(p => activeTab === 'All' || p.category === activeTab).map((project, idx) => (
             <motion.div
               key={project.id}
-              initial={{ opacity: 0, y: 20 }}
+              initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: idx * 0.1 }}
-              className={`group bg-charcoal-900 rounded-2xl overflow-hidden border ${borderColors[idx % borderColors.length]} hover:shadow-2xl transition-all relative`}
-              style={{ minHeight: 420 }}
+              transition={{ delay: idx * 0.08 }}
+              className="break-inside-avoid bg-charcoal-900 rounded-3xl overflow-hidden border-2 border-charcoal-700 hover:border-electric-blue shadow-lg group relative"
             >
-              {/* Project Badge */}
-              <span className={`absolute top-5 left-5 px-4 py-1 text-xs font-bold text-white rounded-full shadow-lg ${badgeColors[idx % badgeColors.length]} z-20`}>{project.category}</span>
-              {/* Project Image with overlay and icon */}
-              <div className="h-56 w-full overflow-hidden relative bg-charcoal-700">
-                <motion.img 
-                  src={project.image} 
-                  alt={project.title} 
-                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
-                />
-                {/* Overlay with animated icon */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  whileHover={{ opacity: 1 }}
-                  className="absolute inset-0 flex items-center justify-center bg-gradient-to-t from-charcoal-900/80 via-charcoal-800/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity z-10"
-                >
-                  <motion.button 
-                    whileHover={{ scale: 1.1 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="px-6 py-2 bg-gradient-to-r from-electric-blue to-orange-500 text-white rounded-lg font-bold hover:shadow-lg transition-all flex items-center gap-2 text-base"
+              <div className="relative h-64 w-full overflow-hidden">
+                <img src={project.image} alt={project.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                <div className="absolute inset-0 bg-gradient-to-t from-charcoal-900/80 via-charcoal-800/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-6">
+                  <a
+                    href={project.url || '#'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-6 py-2 bg-gradient-to-r from-electric-blue to-orange-500 text-white rounded-xl font-bold shadow-lg hover:shadow-electric-blue/40 transition-all text-lg"
                   >
-                    <ArrowRight className="w-5 h-5" /> View Project
-                  </motion.button>
-                </motion.div>
+                    <ArrowRight className="w-5 h-5 inline-block mr-2" /> View Project
+                  </a>
+                </div>
+                <span className="absolute top-5 left-5 px-4 py-1 text-xs font-bold text-white rounded-full shadow-lg bg-gradient-to-r from-electric-blue to-orange-500 z-20 tracking-widest uppercase">{project.category}</span>
               </div>
-              <div className="p-8 flex flex-col h-[180px] justify-between">
-                <motion.h3 
-                  className="text-2xl font-bold text-white mb-2 group-hover:text-transparent group-hover:bg-gradient-to-r group-hover:from-electric-blue group-hover:to-orange-500 group-hover:bg-clip-text transition-all"
-                  whileHover={{ x: 5 }}
-                >
-                  {project.title}
-                </motion.h3>
-                <p className="text-slate-300 leading-relaxed mb-4 line-clamp-3">{project.description}</p>
+              <div className="p-8">
+                <h3 className="text-2xl font-extrabold text-white mb-2 tracking-tight">{project.title}</h3>
+                <p className="text-slate-300 leading-relaxed mb-4 text-base">{project.description}</p>
                 <div className="flex items-center gap-2 mt-auto">
                   <span className="text-xs text-slate-400 font-semibold uppercase tracking-widest">Size:</span>
                   <span className="text-xs font-bold text-electric-blue">{project.size}</span>
@@ -1713,6 +1318,17 @@ const Portfolio = () => {
               </div>
             </motion.div>
           ))}
+        </div>
+        {/* Call to Action */}
+        <div className="text-center mt-24">
+          <motion.a
+            href="#contact"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.97 }}
+            className="inline-block px-12 py-6 bg-gradient-to-r from-electric-blue to-orange-500 text-white rounded-2xl font-bold text-2xl shadow-lg hover:shadow-electric-blue/40 transition-all"
+          >
+            Start Your Project With Us
+          </motion.a>
         </div>
       </div>
     </section>
@@ -2160,8 +1776,8 @@ const App = () => {
   });
 
   useEffect(() => {
-    ThemeUtils.loadSavedTheme();
-    ThemeUtils.loadSavedMode();
+
+
   }, []);
 
   useEffect(() => {
@@ -2200,7 +1816,7 @@ const App = () => {
   return (
     <>
       {page === 'main' && (
-        <div className="bg-charcoal-900">
+        <div style={{ backgroundColor: 'var(--color-primary)', color: 'var(--color-secondary)' }}>
           <Navbar onNavigate={scrollToSection} />
           <Hero onNavigate={scrollToSection} />
           <About />
