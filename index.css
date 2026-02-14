@@ -1,8 +1,8 @@
 /* Minimal index.css — restores base layout and global styles */
 /* Use color variables for theme switching */
 :root {
-  --color-primary: #0f172a;
-  --color-secondary: #f8fafc;
+  --color-primary: #000000;
+  --color-secondary: #ffffff;
 }
 html,body,#root{height:100%;}
 body {
@@ -10,6 +10,8 @@ body {
   font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
   background-color: var(--color-primary);
   color: var(--color-secondary);
+  line-height: 1.65;
+  letter-spacing: 0.01em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -46,6 +48,16 @@ img{max-width:100%;height:auto;display:block}
 
 /* Smooth scroll */
 html{scroll-behavior:smooth}
+
+.admin-panel :is(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid #fcd34d;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px rgba(252, 211, 77, 0.2);
+}
+
+.admin-panel :is(input, textarea, select)::placeholder {
+  color: rgba(255, 255, 255, 0.45);
+}
 
 /* If you use Tailwind CDN, most utilities will be present; this file only provides fallbacks */
 
