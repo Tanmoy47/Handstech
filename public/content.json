@@ -1,0 +1,53 @@
+{
+  "services": [
+    {
+      "icon": "ShoppingCart",
+      "title": "E‑Commerce",
+      "description": "Turnkey online stores, payment integration, and conversion-optimized product experiences.",
+      "subServices": [
+        { "icon": "🛒", "name": "Online Store Development", "desc": "Full-featured e-commerce platforms with shopping carts and checkout." },
+        { "icon": "💳", "name": "Payment Gateway Integration", "desc": "Stripe, PayPal, Square, and more payment solutions." },
+        { "icon": "📦", "name": "Inventory Management", "desc": "Real-time stock tracking and automated order fulfillment." },
+        { "icon": "📊", "name": "Sales Analytics Dashboard", "desc": "Track revenue, customer behavior, and conversion metrics." },
+        { "icon": "🔒", "name": "Security & Compliance", "desc": "PCI DSS compliance and secure transactions." }
+      ]
+    },
+    {
+      "icon": "Palette",
+      "title": "Portfolio",
+      "description": "Showcase-driven portfolio sites with beautiful layouts and fast performance.",
+      "subServices": [
+        { "icon": "✨", "name": "Creative Portfolio Sites", "desc": "Stunning visual showcases with immersive animations." },
+        { "icon": "🎨", "name": "Design Portfolio", "desc": "Highlight your design work with interactive galleries." },
+        { "icon": "💼", "name": "Agency Websites", "desc": "Professional agency sites with client testimonials and case studies." },
+        { "icon": "🚀", "name": "Personal Branding", "desc": "Build your personal brand with a powerful online presence." },
+        { "icon": "📱", "name": "Responsive Design", "desc": "Perfect on all devices - desktop, tablet, and mobile." }
+      ]
+    },
+    {
+      "icon": "Cpu",
+      "title": "Management System",
+      "description": "Custom Management Systems (School, Hospital, Enterprise) with admin panels and workflows.",
+      "subServices": [
+        { "icon": "🏫", "name": "School Management System", "desc": "Student records, attendance, grades, and parent portal." },
+        { "icon": "🏥", "name": "Hospital Management System", "desc": "Patient records, appointments, billing, and medical history." },
+        { "icon": "🏢", "name": "Enterprise Management", "desc": "HR, CRM, project tracking, and workflow automation." },
+        { "icon": "📝", "name": "Admin Dashboard", "desc": "Powerful dashboards with analytics and reporting." },
+        { "icon": "👥", "name": "User Management & Roles", "desc": "Role-based access control and permission management." }
+      ]
+    }
+  ],
+  "projects": [
+    { "id": 1, "title": "E‑Commerce Platform", "category": "E‑Commerce", "image": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&q=80&w=1200", "size": "large", "description": "Full-featured online store with product management, checkout, and payment integration.", "url": "#" },
+    { "id": 2, "title": "Creative Portfolio", "category": "Portfolio", "image": "https://images.unsplash.com/photo-1504691342899-ef0f7a4b3a6f?auto=format&fit=crop&q=80&w=1200", "size": "medium", "description": "Showcase site focused on visual presentation and fast loading.", "url": "#" },
+    { "id": 3, "title": "School Management System", "category": "Management", "image": "https://images.unsplash.com/photo-1586281380398-8a2b5d4c86f2?auto=format&fit=crop&q=80&w=1200", "size": "medium", "description": "Admin dashboard, student records, attendance and reporting tools.", "url": "#" }
+  ],
+  "products": [
+    { "id": 101, "name": "Landing Page Starter", "price": 499, "category": "Service Package", "image": "https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?auto=format&fit=crop&q=80&w=400" },
+    { "id": 102, "name": "E-commerce UI Kit", "price": 89, "category": "Digital Asset", "image": "https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&q=80&w=400" }
+  ],
+  "jobs": [
+    { "id": 1, "title": "Frontend Engineer", "description": "React/TypeScript developer focusing on UI and animations.", "date": "2026-02-01" },
+    { "id": 2, "title": "Full-Stack Developer", "description": "Node.js + React engineer experienced with APIs and cloud.", "date": "2026-01-15" }
+  ]
+}

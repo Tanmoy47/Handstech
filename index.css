@@ -1,0 +1,49 @@
+/* Minimal index.css — restores base layout and global styles */
+:root{
+  --bg-primary:#0f172a;
+  --text-primary:#f8fafc;
+}
+html,body,#root{height:100%;}
+body{
+  margin:0;
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+/* Basic responsive container similar to Tailwind's container */
+.container{width:100%;max-width:1200px;margin-left:auto;margin-right:auto;padding-left:1rem;padding-right:1rem}
+/* Utility fallbacks used by the app */
+.text-slate-200{color:#e6eef8}
+.text-slate-400{color:#94a3b8}
+.bg-charcoal-900{background-color:#0f172a}
+.bg-charcoal-800{background-color:#1e293b}
+.bg-charcoal-700{background-color:#334155}
+.border-charcoal-700{border-color:#334155}
+.border-charcoal-600{border-color:#475569}
+.bg-electric-blue{background-color:#60a5fa}
+.text-electric-blue{color:#60a5fa}
+/* Basic layout helpers */
+.flex{display:flex}
+.flex-col{flex-direction:column}
+.items-center{align-items:center}
+.justify-between{justify-content:space-between}
+.gap-3{gap:0.75rem}
+.py-12{padding-top:3rem;padding-bottom:3rem}
+.p-4{padding:1rem}
+.rounded-2xl{border-radius:1rem}
+.rounded-lg{border-radius:0.5rem}
+.mb-6{margin-bottom:1.5rem}
+.text-white{color:#fff}
+.text-sm{font-size:0.875rem}
+.text-lg{font-size:1.125rem}
+.font-bold{font-weight:700}
+
+/* Simple responsive image */
+img{max-width:100%;height:auto;display:block}
+
+/* Smooth scroll */
+html{scroll-behavior:smooth}
+
+/* If you use Tailwind CDN, most utilities will be present; this file only provides fallbacks */
