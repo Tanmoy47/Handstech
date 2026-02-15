@@ -134,18 +134,58 @@ const PRODUCTS: Product[] = [
   { id: 101, name: 'Landing Page Starter', price: 499, category: 'Service Package', image: 'https://images.unsplash.com/photo-1467232004584-a241de8bcf5d?auto=format&fit=crop&q=80&w=400' },
 ];
 
+const PROJECT_CATEGORIES = {
+  ecommerce: 'E‑Commerce',
+  portfolio: 'Portfolio',
+  management: 'Management System',
+} as const;
+
 const normalizeProjectCategory = (category?: string) => {
-  const normalized = (category || '').toLowerCase().replace(/[\s\-‑_]+/g, '');
-  if (normalized === 'ecommerce') return 'E‑Commerce';
-  if (normalized === 'portfolio') return 'Portfolio';
-  if (normalized === 'managementsystem') return 'Management System';
-  return 'E‑Commerce';
+  const raw = (category || '').toLowerCase();
+  const compact = raw.replace(/[^a-z0-9]/g, '');
+
+  if (raw.includes('portfolio') || compact.includes('portfolio')) return PROJECT_CATEGORIES.portfolio;
+
+  if (
+    raw.includes('management') ||
+    raw.includes('admin') ||
+    raw.includes('dashboard') ||
+    compact.includes('managementsystem')
+  ) {
+    return PROJECT_CATEGORIES.management;
+  }
+
+  if (
+    raw.includes('ecommerce') ||
+    raw.includes('e-commerce') ||
+    raw.includes('commerce') ||
+    raw.includes('store') ||
+    raw.includes('shop') ||
+    compact.includes('ecommerce')
+  ) {
+    return PROJECT_CATEGORIES.ecommerce;
+  }
+
+  return PROJECT_CATEGORIES.ecommerce;
+};
+
+const resolveProjectCategory = (project: any) => {
+  const directCategory = normalizeProjectCategory(project?.category);
+  if (project?.category && String(project.category).trim().length > 0) {
+    return directCategory;
+  }
+
+  const lookupText = `${project?.title || ''} ${project?.description || ''}`.toLowerCase();
+  if (lookupText.includes('portfolio') || lookupText.includes('showcase')) return PROJECT_CATEGORIES.portfolio;
+  if (lookupText.includes('management') || lookupText.includes('dashboard') || lookupText.includes('admin') || lookupText.includes('system')) return PROJECT_CATEGORIES.management;
+  if (lookupText.includes('store') || lookupText.includes('shop') || lookupText.includes('commerce')) return PROJECT_CATEGORIES.ecommerce;
+  return directCategory;
 };
 
 const normalizeProjects = (projects: any[]) =>
   projects.map((project) => ({
     ...project,
-    category: normalizeProjectCategory(project.category),
+    category: resolveProjectCategory(project),
   }));
 
 const loadNormalizedProjects = () => {
@@ -309,9 +349,12 @@ const AdminDashboard = ({ onLogout }: { onLogout: () => void }) => {
     setTimeout(() => setSaveMessage(''), 2000);
   };
 
-  const saveProjects = () => {
-    localStorage.setItem('adminProjects', JSON.stringify(projects));
-    PROJECTS.splice(0, PROJECTS.length, ...projects);
+  const saveProjects = (projectsToSave: any[] = projects) => {
+    const normalizedProjects = normalizeProjects(projectsToSave);
+    setProjects(normalizedProjects);
+    localStorage.setItem('adminProjects', JSON.stringify(normalizedProjects));
+    PROJECTS.splice(0, PROJECTS.length, ...normalizedProjects);
+    window.dispatchEvent(new Event('projects-updated'));
     setSaveMessage('✅ Projects saved!');
     setTimeout(() => setSaveMessage(''), 2000);
   };
@@ -381,6 +424,7 @@ const AdminDashboard = ({ onLogout }: { onLogout: () => void }) => {
     setProjects(demoProjects);
     localStorage.setItem('adminProjects', JSON.stringify(demoProjects));
     PROJECTS.splice(0, PROJECTS.length, ...demoProjects);
+    window.dispatchEvent(new Event('projects-updated'));
     setShowResetProjectsModal(false);
     setSaveMessage('✅ Demo projects restored!');
     setTimeout(() => setSaveMessage(''), 2000);
@@ -980,6 +1024,7 @@ const AdminDashboard = ({ onLogout }: { onLogout: () => void }) => {
                     Add Project
                   </button>
                   <button
+                    type="button"
                     onClick={saveProjects}
                     className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-cyan-300 to-violet-400 text-slate-950 font-semibold rounded-full transition-all"
                   >
@@ -1084,7 +1129,8 @@ const AdminDashboard = ({ onLogout }: { onLogout: () => void }) => {
                       </div>
                       <div className="md:col-span-2 flex gap-3">
                         <button
-                          onClick={saveProjects}
+                          type="button"
+                          onClick={() => saveProjects(projects)}
                           className="flex-1 px-4 py-2 bg-gradient-to-r from-cyan-300 to-violet-400 text-slate-950 font-semibold rounded-full transition-all flex items-center justify-center gap-2"
                         >
                           <Save className="w-4 h-4" />
@@ -1337,9 +1383,8 @@ const Navbar = ({ onNavigate }: { onNavigate: (id: string) => void }) => {
           <button onClick={() => onNavigate('home')} className="text-white/80 hover:text-white transition text-sm uppercase tracking-[0.15em]">Home</button>
           <button onClick={() => onNavigate('about')} className="text-white/80 hover:text-white transition text-sm uppercase tracking-[0.15em]">About</button>
           <button onClick={() => onNavigate('services')} className="text-white/80 hover:text-white transition text-sm uppercase tracking-[0.15em]">Services</button>
-          <button onClick={() => onNavigate('portfolio')} className="text-white/80 hover:text-white transition text-sm uppercase tracking-[0.15em]">Projects</button>
+          <button onClick={() => onNavigate('portfolio')} className="text-white/80 hover:text-white transition text-sm uppercase tracking-[0.15em]">Our Projects</button>
           <button onClick={() => onNavigate('support')} className="text-white/80 hover:text-white transition text-sm uppercase tracking-[0.15em]">Support</button>
-          <a href="/admin" className="px-5 py-2.5 border border-cyan-400/40 text-cyan-300 rounded-full text-sm uppercase tracking-[0.15em] hover:bg-cyan-400/10 transition">Admin</a>
         </div>
         <button onClick={() => setIsOpen(!isOpen)} className="md:hidden p-2">
           {isOpen ? <X className="w-6 h-6 text-white" /> : <Menu className="w-6 h-6 text-white" />}
@@ -1354,9 +1399,8 @@ const Navbar = ({ onNavigate }: { onNavigate: (id: string) => void }) => {
           <button onClick={() => { onNavigate('home'); setIsOpen(false); }} className="block w-full text-left p-3 text-white/80 hover:text-white hover:bg-white/5 rounded-lg transition">Home</button>
           <button onClick={() => { onNavigate('about'); setIsOpen(false); }} className="block w-full text-left p-3 text-white/80 hover:text-white hover:bg-white/5 rounded-lg transition">About</button>
           <button onClick={() => { onNavigate('services'); setIsOpen(false); }} className="block w-full text-left p-3 text-white/80 hover:text-white hover:bg-white/5 rounded-lg transition">Services</button>
-          <button onClick={() => { onNavigate('portfolio'); setIsOpen(false); }} className="block w-full text-left p-3 text-white/80 hover:text-white hover:bg-white/5 rounded-lg transition">Projects</button>
+          <button onClick={() => { onNavigate('portfolio'); setIsOpen(false); }} className="block w-full text-left p-3 text-white/80 hover:text-white hover:bg-white/5 rounded-lg transition">Our Projects</button>
           <button onClick={() => { onNavigate('support'); setIsOpen(false); }} className="block w-full text-left p-3 text-white/80 hover:text-white hover:bg-white/5 rounded-lg transition">Support</button>
-          <a href="/admin" className="block w-full text-left p-3 border border-cyan-400/40 text-cyan-300 rounded-lg font-medium">Admin</a>
         </motion.div>
       )}
     </nav>
@@ -1669,15 +1713,34 @@ const Services = () => {
 };
 
 const Portfolio = () => {
-  const [displayProjects] = useState<any[]>(() => loadNormalizedProjects());
+  const [displayProjects, setDisplayProjects] = useState<any[]>(() => loadNormalizedProjects());
 
-  const [activeTab, setActiveTab] = useState('E‑Commerce');
-  const categories = [
-    { label: 'Ecommerce', value: 'E‑Commerce' },
-    { label: 'Portfolio', value: 'Portfolio' },
-    { label: 'Management system', value: 'Management System' },
+  useEffect(() => {
+    const syncProjects = () => {
+      setDisplayProjects(loadNormalizedProjects());
+    };
+
+    window.addEventListener('storage', syncProjects);
+    window.addEventListener('projects-updated', syncProjects);
+    document.addEventListener('visibilitychange', syncProjects);
+
+    return () => {
+      window.removeEventListener('storage', syncProjects);
+      window.removeEventListener('projects-updated', syncProjects);
+      document.removeEventListener('visibilitychange', syncProjects);
+    };
+  }, []);
+
+  const categorySections = [
+    { label: 'Ecommerce', value: PROJECT_CATEGORIES.ecommerce },
+    { label: 'Portfolio', value: PROJECT_CATEGORIES.portfolio },
+    { label: 'Management system', value: PROJECT_CATEGORIES.management },
   ];
-  const filteredProjects = displayProjects.filter((project) => project.category === activeTab);
+  const [openCategories, setOpenCategories] = useState<Record<string, boolean>>({
+    [PROJECT_CATEGORIES.ecommerce]: true,
+    [PROJECT_CATEGORIES.portfolio]: false,
+    [PROJECT_CATEGORIES.management]: false,
+  });
 
   return (
     <section id="portfolio" className="py-36 bg-gradient-to-b from-[#4a318d] via-[#8a42ca] to-[#b044b8]">
@@ -1688,80 +1751,144 @@ const Portfolio = () => {
         whileInView="visible"
         viewport={{ once: true, amount: 0.2 }}
       >
-        <motion.div variants={itemFadeUpLocal} className="text-center mb-10">
-          <p className="text-cyan-200/85 uppercase tracking-[0.2em] text-xs md:text-sm mb-4">Selected Case Studies</p>
-          <h2 className="section-gradient-title font-display text-4xl md:text-6xl mb-5 tracking-[-0.01em]">Our Work</h2>
+        <motion.div variants={itemFadeUpLocal} className="text-center mb-12">
+          <p className="text-cyan-200/85 uppercase tracking-[0.2em] text-xs md:text-sm mb-4">Project Showcase</p>
+          <h2 className="section-gradient-title font-display text-4xl md:text-6xl mb-5 tracking-[-0.01em]">Our Projects</h2>
           <p className="text-white/85 max-w-3xl mx-auto text-base md:text-lg leading-[1.85]">
-            A collection of product experiences we designed and engineered for measurable business outcomes.
+            Browse all projects by category in a stable, always-visible layout.
           </p>
         </motion.div>
 
-        <motion.div variants={itemFadeUpLocal} className="mb-12 rounded-2xl border border-white/20 bg-black/35 p-3 md:p-4 backdrop-blur-sm">
-          <div className="flex flex-wrap justify-center gap-2 md:gap-3">
-            {categories.map((cat) => (
-              <button
-                key={cat.value}
-                onClick={() => setActiveTab(cat.value)}
-                className={`px-5 py-2 rounded-full text-xs md:text-sm uppercase tracking-[0.14em] border transition-all ${activeTab === cat.value ? 'bg-cyan-300 text-slate-950 border-cyan-300' : 'bg-black/30 text-white/85 border-white/25 hover:text-white hover:border-violet-300/70'}`}
-              >
-                {cat.label}
-              </button>
-            ))}
-          </div>
-        </motion.div>
+        <div className="space-y-10">
+          <motion.div variants={itemFadeUpLocal} className="sticky top-20 md:top-24 z-20 -mt-2 mb-2 flex items-center justify-end gap-3 rounded-2xl border border-white/20 bg-black/45 p-3 backdrop-blur-md">
+            <button
+              type="button"
+              onClick={() =>
+                setOpenCategories({
+                  [PROJECT_CATEGORIES.ecommerce]: true,
+                  [PROJECT_CATEGORIES.portfolio]: true,
+                  [PROJECT_CATEGORIES.management]: true,
+                })
+              }
+              className="px-4 py-2 rounded-full border border-cyan-300/45 text-cyan-200 text-xs uppercase tracking-[0.14em] font-semibold hover:bg-cyan-300 hover:text-slate-950 transition-all"
+            >
+              Expand all
+            </button>
+            <button
+              type="button"
+              onClick={() =>
+                setOpenCategories({
+                  [PROJECT_CATEGORIES.ecommerce]: false,
+                  [PROJECT_CATEGORIES.portfolio]: false,
+                  [PROJECT_CATEGORIES.management]: false,
+                })
+              }
+              className="px-4 py-2 rounded-full border border-white/25 text-white/80 text-xs uppercase tracking-[0.14em] font-semibold hover:text-white hover:bg-white/5 transition-all"
+            >
+              Collapse all
+            </button>
+          </motion.div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7 items-stretch">
-          {filteredProjects.map((project) => {
-            const hasProjectUrl = typeof project.url === 'string' && project.url.trim().length > 0;
+          {categorySections.map((section) => {
+            const sectionProjects = displayProjects.filter(
+              (project) => normalizeProjectCategory(project?.category) === section.value
+            );
+            const isOpen = !!openCategories[section.value];
 
             return (
-              <motion.article
-                key={project.id}
-                variants={itemFadeUpLocal}
-                whileHover={{ y: -4 }}
-                className="tech-card group rounded-3xl border border-white/20 bg-black/45 overflow-hidden h-full flex flex-col"
-              >
-                <div className="relative h-60 overflow-hidden">
-                  <img
-                    src={project.image}
-                    alt={project.title}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
-                </div>
-
-                <div className="p-6 md:p-7 flex flex-col flex-1">
-                  <div className="flex items-center gap-2 mb-4 flex-wrap">
+              <motion.div key={section.value} variants={itemFadeUpLocal} className="rounded-3xl border border-white/20 bg-black/30 p-5 md:p-7">
+                <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
+                  <div className="flex items-center gap-3">
+                    <h3 className="font-display text-2xl md:text-3xl text-white tracking-[-0.01em]">{section.label}</h3>
                     <span className="px-3 py-1 text-[10px] font-semibold text-cyan-100 rounded-full border border-cyan-300/35 bg-cyan-300/10 tracking-[0.14em] uppercase">
-                      {project.category}
-                    </span>
-                    <span className="px-3 py-1 text-[10px] font-semibold text-violet-200 rounded-full border border-violet-300/35 bg-violet-300/10 tracking-[0.14em] uppercase">
-                      {project.size}
+                      {sectionProjects.length} Projects
                     </span>
                   </div>
-
-                  <h3 className="font-display text-2xl md:text-3xl text-white mb-3 tracking-[-0.01em]">{project.title}</h3>
-                  <p className="text-white/85 leading-[1.75] text-sm md:text-base mb-6 flex-1 line-clamp-3 line-clamp-fade">{project.description}</p>
-
-                  {hasProjectUrl ? (
-                    <a
-                      href={project.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-cyan-300/45 text-cyan-200 text-xs uppercase tracking-[0.14em] font-semibold hover:bg-cyan-300 hover:text-slate-950 transition-all mt-auto"
-                    >
-                      View Project <ArrowRight className="w-4 h-4" />
-                    </a>
-                  ) : (
-                    <div className="mt-auto">
-                      <span className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-white/20 text-white/40 text-xs uppercase tracking-[0.14em] font-semibold cursor-not-allowed">
-                        View Project <ArrowRight className="w-4 h-4" />
-                      </span>
-                      <a href="/admin" className="mt-2 inline-block text-[11px] text-cyan-300/80 hover:text-cyan-300 uppercase tracking-[0.12em] transition-all">Add link in Admin</a>
-                    </div>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setOpenCategories((prev) => ({
+                        ...prev,
+                        [section.value]: !prev[section.value],
+                      }))
+                    }
+                    className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-white/25 text-white/80 hover:text-white hover:bg-white/5 transition-all text-xs uppercase tracking-[0.14em]"
+                  >
+                    {isOpen ? 'Collapse' : 'Expand'}
+                    <ChevronDown className={`w-4 h-4 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
+                  </button>
                 </div>
-              </motion.article>
+
+                <AnimatePresence initial={false}>
+                  {isOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.22 }}
+                      className="overflow-hidden"
+                    >
+                      {sectionProjects.length === 0 ? (
+                        <div className="rounded-2xl border border-white/20 bg-black/35 p-6 text-center">
+                          <p className="text-white/75 text-sm">No projects in this category yet</p>
+                        </div>
+                      ) : (
+                        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+                          {sectionProjects.map((project) => {
+                            const hasProjectUrl = typeof project.url === 'string' && project.url.trim().length > 0;
+
+                            return (
+                              <motion.article
+                                key={project.id}
+                                whileHover={{ y: -4 }}
+                                className="tech-card rounded-2xl border border-white/20 bg-black/45 overflow-hidden h-full flex flex-col"
+                              >
+                                <div className="relative h-52 overflow-hidden">
+                                  <img
+                                    src={project.image}
+                                    alt={project.title}
+                                    className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+                                  />
+                                  <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+                                </div>
+
+                                <div className="p-5 flex flex-col flex-1">
+                                  <div className="flex items-center gap-2 mb-3 flex-wrap">
+                                    <span className="px-2.5 py-1 text-[10px] font-semibold text-cyan-100 rounded-full border border-cyan-300/35 bg-cyan-300/10 tracking-[0.12em] uppercase">
+                                      {project.category}
+                                    </span>
+                                    <span className="px-2.5 py-1 text-[10px] font-semibold text-violet-200 rounded-full border border-violet-300/35 bg-violet-300/10 tracking-[0.12em] uppercase">
+                                      {project.size}
+                                    </span>
+                                  </div>
+
+                                  <h4 className="font-display text-2xl text-white mb-2 tracking-[-0.01em]">{project.title}</h4>
+                                  <p className="text-white/80 text-sm leading-[1.75] mb-5 flex-1 line-clamp-3 line-clamp-fade">{project.description}</p>
+
+                                  {hasProjectUrl ? (
+                                    <a
+                                      href={project.url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-2 text-cyan-200 text-xs uppercase tracking-[0.14em] font-semibold hover:text-cyan-100 transition-all mt-auto"
+                                    >
+                                      View Project <ArrowRight className="w-4 h-4" />
+                                    </a>
+                                  ) : (
+                                    <span className="inline-flex items-center gap-2 text-white/40 text-xs uppercase tracking-[0.14em] font-semibold cursor-not-allowed mt-auto">
+                                      View Project <ArrowRight className="w-4 h-4" />
+                                    </span>
+                                  )}
+                                </div>
+                              </motion.article>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </motion.div>
             );
           })}
         </div>
