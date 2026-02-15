@@ -1,19 +1,41 @@
 /* Minimal index.css — restores base layout and global styles */
 /* Use color variables for theme switching */
 :root {
-  --color-primary: #000000;
-  --color-secondary: #ffffff;
+  --color-primary: #0a162e;
+  --color-secondary: #e6edf7;
+  --accent-cyan: #22d3ee;
+  --accent-violet: #818cf8;
+  --accent-magenta: #f472b6;
+  --accent-emerald: #34d399;
 }
 html,body,#root{height:100%;}
 body {
   margin: 0;
   font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
-  background-color: var(--color-primary);
+  background:
+    radial-gradient(circle at 10% 6%, rgba(34, 211, 238, 0.22), transparent 40%),
+    radial-gradient(circle at 86% 2%, rgba(129, 140, 248, 0.50), transparent 42%),
+    radial-gradient(circle at 68% 76%, rgba(244, 114, 182, 0.46), transparent 44%),
+    radial-gradient(circle at 30% 84%, rgba(232, 121, 249, 0.40), transparent 42%),
+    radial-gradient(circle at 52% 46%, rgba(192, 132, 252, 0.26), transparent 46%),
+    linear-gradient(180deg, #241f56 0%, #4a2f7e 50%, #6d2f88 100%);
   color: var(--color-secondary);
   line-height: 1.65;
   letter-spacing: 0.01em;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgba(196, 181, 253, 0.16) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(244, 114, 182, 0.14) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at center, black 42%, transparent 92%);
+  z-index: -1;
 }
 /* Basic responsive container similar to Tailwind's container */
 .container{width:100%;max-width:1200px;margin-left:auto;margin-right:auto;padding-left:1rem;padding-right:1rem}
@@ -25,8 +47,10 @@ body {
 .bg-charcoal-700{background-color:#334155}
 .border-charcoal-700{border-color:#334155}
 .border-charcoal-600{border-color:#475569}
-.bg-electric-blue{background-color:#60a5fa}
-.text-electric-blue{color:#60a5fa}
+.bg-neon-cyan{background-color:#22d3ee}
+.text-neon-cyan{color:#22d3ee}
+.bg-neon-violet{background-color:#818cf8}
+.text-neon-violet{color:#818cf8}
 /* Basic layout helpers */
 .flex{display:flex}
 .flex-col{flex-direction:column}
@@ -49,14 +73,243 @@ img{max-width:100%;height:auto;display:block}
 /* Smooth scroll */
 html{scroll-behavior:smooth}
 
+.tech-card {
+  position: relative;
+  backdrop-filter: blur(2px);
+  background-image: linear-gradient(135deg, rgba(34,211,238,0.08), rgba(129,140,248,0.08));
+  transition: transform .25s ease, border-color .25s ease, box-shadow .25s ease, background-color .25s ease;
+  will-change: transform;
+}
+
+.tech-card::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(120deg, rgba(34,211,238,0.0), rgba(34,211,238,0.35), rgba(129,140,248,0.35), rgba(34,211,238,0.0));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity .25s ease;
+  pointer-events: none;
+}
+
+.tech-card:hover {
+  transform: translateY(-4px);
+  border-color: rgba(34, 211, 238, 0.45);
+  box-shadow: 0 12px 30px rgba(34, 211, 238, 0.14), 0 0 0 1px rgba(129, 140, 248, 0.22) inset;
+}
+
+.tech-card:hover::after { opacity: 1; }
+
+.tech-btn-primary {
+  position: relative;
+  overflow: hidden;
+  transition: transform .2s ease, box-shadow .25s ease, filter .2s ease;
+}
+
+.tech-btn-primary::before {
+  content: '';
+  position: absolute;
+  top: -40%;
+  left: -120%;
+  width: 80%;
+  height: 180%;
+  transform: rotate(18deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.38), transparent);
+  animation: techShimmer 3.8s linear infinite;
+  animation-play-state: paused;
+}
+
+.tech-btn-primary:hover::before {
+  animation-play-state: running;
+}
+
+.tech-btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 10px 28px rgba(34, 211, 238, 0.30);
+}
+
+.tech-btn-primary:active { transform: translateY(0); }
+
+.tech-btn-ghost {
+  transition: border-color .2s ease, color .2s ease, background-color .2s ease, transform .2s ease;
+}
+
+.tech-btn-ghost:hover {
+  transform: translateY(-1px);
+  border-color: rgba(34, 211, 238, 0.45);
+}
+
+.tech-nav {
+  background: linear-gradient(180deg, rgba(8, 15, 33, 0.92), rgba(8, 15, 33, 0.78));
+  box-shadow: 0 8px 30px rgba(2, 8, 23, 0.35);
+}
+
+.logo-pulse {
+  animation: logoPulse 2.6s ease-in-out infinite;
+}
+
+.hero-gradient-title {
+  background: linear-gradient(90deg, #e6f7ff 0%, #9ce8ff 30%, #b8b6ff 65%, #e6f7ff 100%);
+  background-size: 220% 220%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: titleFlow 8s linear infinite;
+}
+
+.section-gradient-title {
+  background: linear-gradient(90deg, #e8f7ff 0%, #98f0ff 26%, #b8b6ff 55%, #f9a8d4 78%, #e8f7ff 100%);
+  background-size: 240% 240%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: titleFlow 10s linear infinite;
+}
+
+.aurora-layer {
+  animation: auroraMove 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.grid-animate {
+  animation: gridDrift 18s linear infinite;
+  will-change: background-position;
+}
+
+.neon-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(1px);
+  pointer-events: none;
+  opacity: .55;
+  animation: orbFloat 9s ease-in-out infinite;
+  will-change: transform;
+}
+
+.cursor-glow {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: .60;
+  background:
+    radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), rgba(232,121,249,0.26), transparent 62%),
+    radial-gradient(560px circle at var(--mx, 50%) var(--my, 50%), rgba(129,140,248,0.22), transparent 72%);
+  transition: background-position 0.08s linear;
+  will-change: background;
+}
+
+@keyframes techShimmer {
+  0% { left: -140%; }
+  100% { left: 140%; }
+}
+
+@keyframes logoPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(34,211,238,0.22); }
+  50% { box-shadow: 0 0 0 8px rgba(34,211,238,0.0); }
+}
+
+@keyframes titleFlow {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@keyframes auroraMove {
+  0% { transform: translate3d(-2%, 0, 0) scale(1); }
+  100% { transform: translate3d(2%, -2%, 0) scale(1.04); }
+}
+
+@keyframes gridDrift {
+  0% { background-position: 0 0, 0 0; }
+  100% { background-position: 56px 28px, 28px 56px; }
+}
+
+@keyframes orbFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-18px) scale(1.06); }
+}
+
+@media (max-width: 640px) {
+  .mobile-tight {
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+  }
+  .mobile-title {
+    line-height: 1.08 !important;
+    letter-spacing: -0.015em !important;
+  }
+}
+
+@media (max-width: 1024px) {
+  .grid-animate,
+  .cursor-glow {
+    display: none;
+  }
+
+  .aurora-layer {
+    opacity: 0.55 !important;
+    animation-duration: 24s;
+  }
+
+  .neon-orb {
+    opacity: 0.4;
+    animation-duration: 14s;
+  }
+
+  .tech-card {
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tech-btn-primary::before,
+  .logo-pulse,
+  .hero-gradient-title,
+  .section-gradient-title,
+  .aurora-layer,
+  .grid-animate,
+  .neon-orb {
+    animation: none !important;
+  }
+
+  .cursor-glow {
+    display: none;
+  }
+}
+
 .admin-panel :is(button, a, input, textarea, select):focus-visible {
-  outline: 2px solid #fcd34d;
+  outline: 2px solid #22d3ee;
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px rgba(252, 211, 77, 0.2);
+  box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.2);
 }
 
 .admin-panel :is(input, textarea, select)::placeholder {
   color: rgba(255, 255, 255, 0.45);
+}
+
+.line-clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.line-clamp-fade {
+  position: relative;
+}
+
+.line-clamp-fade::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.25em;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(10, 6, 22, 0.92) 100%);
 }
 
 /* If you use Tailwind CDN, most utilities will be present; this file only provides fallbacks */
