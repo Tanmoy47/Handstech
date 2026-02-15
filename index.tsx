@@ -2401,6 +2401,132 @@ const Footer = () => {
   );
 };
 
+const AnimatedCursor = () => {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const butterflyRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const prefersNoPointerEffects = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+    if (prefersNoPointerEffects) return;
+
+    let targetX = window.innerWidth / 2;
+    let targetY = window.innerHeight / 2;
+    let currentX = targetX;
+    let currentY = targetY;
+    let isPointerDown = false;
+    let targetScale = 1;
+    let currentScale = 1;
+    let rafId: number | null = null;
+    const interactiveSelector = 'a, button, input, textarea, select, [role="button"], [tabindex]:not([tabindex="-1"])';
+
+    const animate = () => {
+      const followStrength = isPointerDown ? 0.3 : 0.34;
+      currentX += (targetX - currentX) * followStrength;
+      currentY += (targetY - currentY) * followStrength;
+      currentScale += (targetScale - currentScale) * 0.28;
+
+      if (Math.abs(targetX - currentX) < 0.05) currentX = targetX;
+      if (Math.abs(targetY - currentY) < 0.05) currentY = targetY;
+      if (Math.abs(targetScale - currentScale) < 0.01) currentScale = targetScale;
+
+      if (butterflyRef.current) {
+        butterflyRef.current.style.transform = `translate3d(${currentX - 17}px, ${currentY - 17}px, 0) scale(${currentScale})`;
+      }
+
+      rafId = requestAnimationFrame(animate);
+    };
+
+    const onMove = (event: PointerEvent) => {
+      targetX = event.clientX;
+      targetY = event.clientY;
+      const targetEl = event.target as Element | null;
+      const isInteractive = !!targetEl?.closest(interactiveSelector);
+      const baseScale = isInteractive ? 1.5 : 1;
+      targetScale = isPointerDown ? baseScale * 0.68 : baseScale;
+      if (containerRef.current) containerRef.current.style.opacity = '1';
+    };
+
+    const updateScaleFromHoverAndPress = () => {
+      const hoveredElement = document.elementFromPoint(targetX, targetY);
+      const isInteractive = !!hoveredElement?.closest(interactiveSelector);
+      const baseScale = isInteractive ? 1.5 : 1;
+      targetScale = isPointerDown ? baseScale * 0.68 : baseScale;
+    };
+
+    const onMouseDown = () => {
+      isPointerDown = true;
+      updateScaleFromHoverAndPress();
+    };
+
+    const onMouseUp = () => {
+      isPointerDown = false;
+      updateScaleFromHoverAndPress();
+    };
+
+    const onEnter = () => {
+      if (containerRef.current) containerRef.current.style.opacity = '1';
+    };
+
+    const onLeave = () => {
+      isPointerDown = false;
+      targetScale = 1;
+      if (containerRef.current) containerRef.current.style.opacity = '0';
+    };
+
+    rafId = requestAnimationFrame(animate);
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('mouseenter', onEnter);
+    window.addEventListener('mouseleave', onLeave);
+    window.addEventListener('mousedown', onMouseDown);
+    window.addEventListener('mouseup', onMouseUp);
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('mouseenter', onEnter);
+      window.removeEventListener('mouseleave', onLeave);
+      window.removeEventListener('mousedown', onMouseDown);
+      window.removeEventListener('mouseup', onMouseUp);
+    };
+  }, []);
+
+  return (
+    <div ref={containerRef} className="site-cursor" aria-hidden="true">
+      <div ref={butterflyRef} className="site-cursor-butterfly">
+        <svg viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg" role="presentation" aria-hidden="true">
+          <defs>
+            <linearGradient id="butterflyWingLeft" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#22d3ee" />
+              <stop offset="52%" stopColor="#38bdf8" />
+              <stop offset="100%" stopColor="#a855f7" />
+            </linearGradient>
+            <linearGradient id="butterflyWingRight" x1="1" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#fb7185" />
+              <stop offset="48%" stopColor="#f472b6" />
+              <stop offset="100%" stopColor="#7c3aed" />
+            </linearGradient>
+            <linearGradient id="butterflyBody" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#ffffff" />
+              <stop offset="100%" stopColor="#cbd5e1" />
+            </linearGradient>
+          </defs>
+          <g className="wing-left">
+            <path d="M24 23C18 15 10 13 6.5 17.5C4.3 20.3 4.8 24.6 8.2 27C12 29.7 17.5 28.5 24 23Z" fill="url(#butterflyWingLeft)" opacity="0.98" />
+            <path d="M24 25C17 27.5 13 31.2 14 35C14.9 38.5 19.4 40 24 33.8Z" fill="url(#butterflyWingLeft)" opacity="0.92" />
+          </g>
+          <g className="wing-right">
+            <path d="M24 23C30 15 38 13 41.5 17.5C43.7 20.3 43.2 24.6 39.8 27C36 29.7 30.5 28.5 24 23Z" fill="url(#butterflyWingRight)" opacity="0.98" />
+            <path d="M24 25C31 27.5 35 31.2 34 35C33.1 38.5 28.6 40 24 33.8Z" fill="url(#butterflyWingRight)" opacity="0.92" />
+          </g>
+          <path d="M23.3 16.5C23.3 15.8 23.9 15.2 24.6 15.2C25.3 15.2 25.9 15.8 25.9 16.5V33C25.9 33.8 25.3 34.4 24.6 34.4C23.9 34.4 23.3 33.8 23.3 33V16.5Z" fill="url(#butterflyBody)" />
+          <path d="M24.5 15L21 12.2" stroke="#67e8f9" strokeWidth="1.4" strokeLinecap="round" />
+          <path d="M24.8 15L28.2 12" stroke="#f9a8d4" strokeWidth="1.4" strokeLinecap="round" />
+        </svg>
+      </div>
+    </div>
+  );
+};
+
 // --- Main App ---
 const App = () => {
   const [page, setPage] = useState<'main' | 'admin-login' | 'admin'>(() => {
@@ -2455,7 +2581,8 @@ const App = () => {
   return (
     <>
       {page === 'main' && (
-        <div className="relative overflow-x-clip" style={{ color: 'var(--color-secondary)' }}>
+        <div className="custom-cursor-enabled relative overflow-x-clip" style={{ color: 'var(--color-secondary)' }}>
+          <AnimatedCursor />
           <div className="neon-orb fixed top-[12%] -left-8 w-40 h-40 bg-cyan-300/35" />
           <div className="neon-orb fixed bottom-[10%] -right-8 w-44 h-44 bg-violet-400/30" style={{ animationDelay: '1.7s' }} />
           <Navbar onNavigate={scrollToSection} />
